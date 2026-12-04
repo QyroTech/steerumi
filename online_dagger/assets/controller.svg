@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1530" viewBox="0 0 1700 1530" role="img" aria-labelledby="title description">
+<title id="title">Five-stage online DAgger loop</title>
+<desc id="description">After run creation, repeat deployment, collection and processing, dataset freezing and packaging, training, and round advancement. Round r1 uses the selected base model. Training samples new and historical data at 1:1. Advance only after training succeeds.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#51647e"/></marker><marker id="cycle-arrow" markerWidth="14" markerHeight="14" refX="14" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L14,7 L0,14 Z" fill="#416fc4"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<circle cx="850" cy="870" r="535" fill="none" stroke="#e9effb" stroke-width="22"/>
+<path id="cycle-1-2" d="M1090.000,391.853 A535,535 0 0 1 1300.018,580.676" fill="none" stroke="#416fc4" stroke-width="5" marker-end="url(#cycle-arrow)"/>
+<path id="cycle-2-3" d="M1383.402,828.676 A535,535 0 0 1 1286.867,1178.824" fill="none" stroke="#416fc4" stroke-width="5" marker-end="url(#cycle-arrow)"/>
+<path id="cycle-3-4" d="M924.465,1399.792 A535,535 0 0 1 775.535,1399.792" fill="none" stroke="#416fc4" stroke-width="5" marker-end="url(#cycle-arrow)"/>
+<path id="cycle-4-5" d="M413.133,1178.824 A535,535 0 0 1 316.598,828.676" fill="none" stroke="#416fc4" stroke-width="5" marker-end="url(#cycle-arrow)"/>
+<path id="cycle-5-1" d="M399.982,580.676 A535,535 0 0 1 610.000,391.853" fill="none" stroke="#416fc4" stroke-width="5" marker-end="url(#cycle-arrow)"/>
+<g id="stage-1" class="stage-card">
+<rect x="610.000" y="211.000" width="480" height="248" rx="12" fill="#eaf0ff" stroke="#4778da" stroke-width="1.8"/>
+<text x="632.000" y="259.000" font-family="Arial,sans-serif" font-size="29" font-weight="600" fill="#25354b" text-anchor="start">1. Model deployment</text>
+<circle cx="634.000" cy="294.000" r="3.6" fill="#25354b"/>
+<text x="652.000" y="303.000" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Publish model and collection tasks</text>
+<circle cx="634.000" cy="332.000" r="3.6" fill="#25354b"/>
+<text x="652.000" y="341.000" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">r1 uses the selected base model</text>
+<circle cx="634.000" cy="370.000" r="3.6" fill="#25354b"/>
+<text x="652.000" y="379.000" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Later rounds use the last trained model</text>
+<circle cx="634.000" cy="408.000" r="3.6" fill="#25354b"/>
+<text x="652.000" y="417.000" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Confirm the OOD model switch</text>
+</g>
+<g id="stage-2" class="stage-card">
+<rect x="1118.815" y="580.676" width="480" height="248" rx="12" fill="#fff1e3" stroke="#dc8b39" stroke-width="1.8"/>
+<text x="1140.815" y="628.676" font-family="Arial,sans-serif" font-size="29" font-weight="600" fill="#25354b" text-anchor="start">2. Collection and processing</text>
+<circle cx="1142.815" cy="663.676" r="3.6" fill="#25354b"/>
+<text x="1160.815" y="672.676" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Collect and upload across devices</text>
+<circle cx="1142.815" cy="701.676" r="3.6" fill="#25354b"/>
+<text x="1160.815" y="710.676" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Convert, label, check, and review</text>
+<circle cx="1142.815" cy="739.676" r="3.6" fill="#25354b"/>
+<text x="1160.815" y="748.676" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Confirm collection has closed</text>
+<circle cx="1142.815" cy="777.676" r="3.6" fill="#25354b"/>
+<text x="1160.815" y="786.676" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Wait for enough qualified data</text>
+</g>
+<g id="stage-3" class="stage-card">
+<rect x="924.465" y="1178.824" width="480" height="248" rx="12" fill="#eaf0ff" stroke="#4778da" stroke-width="1.8"/>
+<text x="946.465" y="1226.824" font-family="Arial,sans-serif" font-size="29" font-weight="600" fill="#25354b" text-anchor="start">3. Freeze and package data</text>
+<circle cx="948.465" cy="1261.824" r="3.6" fill="#25354b"/>
+<text x="966.465" y="1270.824" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Pin episodes, builds, and labels</text>
+<circle cx="948.465" cy="1299.824" r="3.6" fill="#25354b"/>
+<text x="966.465" y="1308.824" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Create the round's packaging jobs</text>
+<circle cx="948.465" cy="1337.824" r="3.6" fill="#25354b"/>
+<text x="966.465" y="1346.824" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Package data from the manifest</text>
+<circle cx="948.465" cy="1375.824" r="3.6" fill="#25354b"/>
+<text x="966.465" y="1384.824" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Save package URIs and checksums</text>
+</g>
+<g id="stage-4" class="stage-card">
+<rect x="295.535" y="1178.824" width="480" height="248" rx="12" fill="#eaf0ff" stroke="#4778da" stroke-width="1.8"/>
+<text x="317.535" y="1226.824" font-family="Arial,sans-serif" font-size="29" font-weight="600" fill="#25354b" text-anchor="start">4. Model training</text>
+<circle cx="319.535" cy="1261.824" r="3.6" fill="#25354b"/>
+<text x="337.535" y="1270.824" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">New data from this DAgger round</text>
+<circle cx="319.535" cy="1299.824" r="3.6" fill="#25354b"/>
+<text x="337.535" y="1308.824" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Historical SFT and DAgger data</text>
+<circle cx="319.535" cy="1337.824" r="3.6" fill="#25354b"/>
+<text x="337.535" y="1346.824" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Sample new and historical data 1:1</text>
+<circle cx="319.535" cy="1375.824" r="3.6" fill="#25354b"/>
+<text x="337.535" y="1384.824" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Finish training and save the model</text>
+</g>
+<g id="stage-5" class="stage-card">
+<rect x="101.185" y="580.676" width="480" height="248" rx="12" fill="#f4eafd" stroke="#aa77ce" stroke-width="1.8"/>
+<text x="123.185" y="628.676" font-family="Arial,sans-serif" font-size="29" font-weight="600" fill="#25354b" text-anchor="start">5. Round advancement</text>
+<circle cx="125.185" cy="663.676" r="3.6" fill="#25354b"/>
+<text x="143.185" y="672.676" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Confirm training succeeded</text>
+<circle cx="125.185" cy="701.676" r="3.6" fill="#25354b"/>
+<text x="143.185" y="710.676" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Record round advancement</text>
+<circle cx="125.185" cy="739.676" r="3.6" fill="#25354b"/>
+<text x="143.185" y="748.676" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Update round and model references</text>
+<circle cx="125.185" cy="777.676" r="3.6" fill="#25354b"/>
+<text x="143.185" y="786.676" font-family="Arial,sans-serif" font-size="23" font-weight="400" fill="#25354b" text-anchor="start">Deploy the new model next round</text>
+</g>
+<g id="create-run" class="stage-card">
+<rect x="520" y="28" width="660" height="108" rx="11" fill="#eaf0ff" stroke="#4778da" stroke-width="1.8"/>
+<text x="542.000" y="76.000" font-family="Arial,sans-serif" font-size="29" font-weight="600" fill="#25354b" text-anchor="start">Create an online DAgger run</text>
+<text x="542.000" y="115.000" font-family="Arial,sans-serif" font-size="26" font-weight="400" fill="#25354b" text-anchor="start">Base model · SOP and quotas · Training settings</text>
+</g>
+<path id="initial-deploy" d="M850,136 L850,211.000" fill="none" stroke="#51647e" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="850.000" y="850.000" font-family="Arial,sans-serif" font-size="37" font-weight="600" fill="#25354b" text-anchor="middle">Online DAgger loop</text>
+<text x="850.000" y="910.000" font-family="Arial,sans-serif" font-size="33" font-weight="400" fill="#416fc4" text-anchor="middle">r1 → r2 → r3 → …</text>
+<text x="850.000" y="972.000" font-family="Arial,sans-serif" font-size="26" font-weight="400" fill="#25354b" text-anchor="middle">Advance after training</text>
+<text x="850.000" y="1018.000" font-family="Arial,sans-serif" font-size="26" font-weight="400" fill="#25354b" text-anchor="middle">Deploy the new model next round</text>
+<text x="850.000" y="1494.000" font-family="Arial,sans-serif" font-size="24" font-weight="400" fill="#416fc4" text-anchor="middle">Clockwise: Deploy → Collect and process → Freeze and package → Train → Advance → Deploy next round</text>
+</svg>

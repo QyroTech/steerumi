@@ -1,93 +1,125 @@
-# steerumi
+<div align="center">
 
+# SteerUMI
 
+### Robot-Free Human-in-the-Loop Post-Training on Distributed UMI Devices
 
-## Getting started
+[![Paper](https://img.shields.io/badge/arXiv-2611.35507-b31b1b.svg)](https://arxiv.org/abs/2611.35507) [![Code](https://img.shields.io/badge/GitHub-Code-black.svg?logo=github)](https://github.com/QyroTech/steerumi) [![Project Page](https://img.shields.io/badge/Project-Page-orange.svg)](https://qyrotech.github.io/steerumi-website/)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+</div>
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+<div align="center">
+  <img src="assets/overview.jpg" width="100%" alt="Distributed UMI operators collect demonstrations with OOD detection and AR guidance. The plots show policy improvement over successive training rounds.">
+  <br>
+  <em>Distributed UMI collection with AR-guided corrections and iterative policy improvement.</em>
+</div>
 
-## Add your files
+## About
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+SteerUMI uses distributed handheld UMI devices to collect corrective demonstrations for embodied policies without physical robot rollouts during collection.
 
+<div align="center">
+  <img src="assets/cloud-edge-architecture.jpg" width="100%" alt="Cloud inference, timestamp-aligned edge OOD detection, and iterative DAgger training">
+</div>
+
+## News
+
+- **[2026-12-07]** SteerUMI [code](https://arxiv.org/abs/2611.35507) released.
+- **[2026-11-26]** The SteerUMI technical report was posted to [arXiv](https://arxiv.org/abs/2611.35507).
+
+## Contents
+
+- [Results](#results)
+- [Cloud](#cloud)
+- [Edge](#edge)
+- [Online DAgger](#online-dagger-system)
+- [Quick start](#quick-start)
+- [Citation](#citation)
+- [License](#license)
+- [Contact](#contact)
+
+## Results
+
+With the same number of training episodes per round, SteerUMI improved the final-round
+Task Progress Score (TPS) by **28.6% on average** relative to conventional UMI collection
+across five real-world bimanual tasks.
+
+<div align="center">
+  <img src="assets/main-results.jpg" width="100%" alt="Task Progress Score by round for five tasks, comparing SteerUMI with conventional UMI collection">
+  <br>
+  <em>Both methods start from the same base policy.</em>
+</div>
+
+## Cloud (NVIDIA H20)
+
+### Server
+
+The [synchronization server](cloud/server/) receives live head, left-wrist, and right-wrist WebSocket streams. It groups connections by kit ID and aligns frames by exposure timestamps from a common clock domain. Inference workers subscribe to the aligned stream. The room's control connection receives alignment status and relay-compatible predictions.
+
+### Inference
+
+The [inference service](cloud/inference/) reads aligned observations from the server. Its streaming adapter prepares wrist images and state for the bimanual π0.5 policy and packages sampled action chunks. Each prediction carries the source observation timestamp for alignment on the edge.
+
+## Edge (PICO 4 Ultra)
+
+### Streaming
+
+The device client sends live observations to the cloud relay and receives policy predictions. Recording uploads run asynchronously. The [streaming components](edge/streaming/) provide C# HTTP transport and resumable multipart uploads for episode archives in object storage. The host application handles camera capture and live WebSocket send and receive.
+
+### Detection
+
+The [detection module](edge/detection/) contains the Kotlin prediction decoder and out-of-distribution (OOD) detector. The device uses the source timestamp to align actions that the operator has already taken with the corresponding prefixes of the policy predictions. The detector compares that disagreement with the spread of the candidate trajectories using an energy score. When the score exceeds the configured threshold, the headset can show AR guidance.
+
+## Online DAgger System
+
+The [Online DAgger guide](online_dagger/UMI_Online_DAgger_Architecture_and_Setup.md) describes how to build the automated training loop. The production training and orchestration implementation is outside this release.
+
+<div align="center">
+  <img src="online_dagger/assets/controller.png" width="480" alt="Five-stage Online DAgger loop from deployment to collection, packaging, training, and round advancement">
+  <br>
+  <em>Each round trains on newly collected and historical data, then deploys the updated policy.</em>
+</div>
+
+1. **Set up metadata and storage.** Run a Metadata API backed by PostgreSQL and store recordings, processed episodes, frozen datasets, and checkpoints in object storage.
+2. **Deploy and collect.** Start with a supervised fine-tuning (SFT) checkpoint. Publish its version and collection tasks to each kit. Align, convert, annotate, and review uploaded episodes.
+3. **Freeze and package.** After collection closes and enough episodes pass quality checks, pin the episode and annotation versions and package the training inputs.
+4. **Train and redeploy.** Sample new DAgger data and historical data at 1:1. The historical pool includes static SFT demonstrations and completed DAgger rounds. Record the new checkpoint after successful training, then deploy it for the next round.
+
+## Quick start
+
+Run the CPU demo from the repository root with [uv](https://docs.astral.sh/uv/getting-started/installation/):
+
+```bash
+PYTHONPATH="$PWD/cloud" uv run --locked --python 3.11 python -m server.examples.cpu_demo
 ```
-cd existing_repo
-git remote add origin https://code.iqiyuan-robot.com/qiyuan-research/steerumi.git
-git branch -M main
-git push -uf origin main
+
+The demo aligns three synthetic frames and checks that a synthetic prediction marker reaches the control socket. To run the local server, initialize the configuration once and start the relay:
+
+```bash
+PYTHONPATH="$PWD/cloud" uv run --locked --python 3.11 python -m server.src --init-config
+PYTHONPATH="$PWD/cloud" uv run --locked --python 3.11 python -m server.src
 ```
 
-## Integrate with your tools
+Initialization creates a private `cloud/server/.env`. By default, the relay listens on `127.0.0.1:8080` and aligned observations are available on `127.0.0.1:8766`. For model setup, see the [inference guide](cloud/inference/README.md).
 
-- [ ] [Set up project integrations](https://code.iqiyuan-robot.com/qiyuan-research/steerumi/-/settings/integrations)
+## Citation
 
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```bibtex
+@misc{xu2026steerumirobotfreehumanintheloopposttraining,
+      title={SteerUMI: Robot-Free Human-in-the-Loop Post-Training on Distributed UMI Devices},
+      author={Jiafeng Xu and Qi Li and Xinke Chai and Xiurui Guo and Xiaoqi Li and Xuanming Cheng and Xiang Li and Shaowen He and Hongfei Niu and Bingye Chen and Songpeng Zhang and Yifan Yang and Qian Zhu and Ran Cheng and Hao Dong},
+      year={2026},
+      eprint={2611.35507},
+      archivePrefix={arXiv},
+      primaryClass={cs.RO},
+      url={https://arxiv.org/abs/2611.35507},
+}
+```
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+SteerUMI is licensed under the Apache License 2.0. See [LICENSE](LICENSE).
+
+## Contact
+For questions about SteerUMI, email at <xujiafeng26@stu.pku.edu.cn> or <hao.dong@qiyuan-robot.com>.
